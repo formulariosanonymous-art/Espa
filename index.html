@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<title>Normativa Españoles RP / ER:LC</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: #0e0e0e;
+    color: white;
+}
+
+header {
+    background: #b30000;
+    padding: 20px;
+    text-align: center;
+    font-size: 28px;
+    font-weight: bold;
+    letter-spacing: 1px;
+    box-shadow: 0 0 15px #ff0000;
+}
+
+.menu {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    padding: 20px;
+}
+
+.menu button {
+    background: #ff1a1a;
+    border: none;
+    padding: 15px 25px;
+    margin: 10px;
+    color: white;
+    font-size: 18px;
+    cursor: pointer;
+    border-radius: 8px;
+    transition: 0.3s;
+    box-shadow: 0 0 10px #ff0000;
+}
+
+.menu button:hover {
+    background: #cc0000;
+}
+
+.section {
+    display: none;
+    padding: 20px;
+}
+
+.section h2 {
+    color: #ff1a1a;
+    border-bottom: 2px solid #ff1a1a;
+    padding-bottom: 5px;
+}
+
+.rule {
+    background: #1a1a1a;
+    border-left: 4px solid #ff1a1a;
+    padding: 12px;
+    margin: 10px 0;
+    border-radius: 5px;
+}
+
+#adminPanel {
+    background: #111;
+    padding: 20px;
+    border-top: 2px solid #ff1a1a;
+    margin-top: 25px;
+}
+
+input, textarea, select {
+    width: 100%;
+    background: #1a1a1a;
+    border: 1px solid #ff1a1a;
+    color: white;
+    padding: 10px;
+    margin-top: 10px;
+    border-radius: 5px;
+}
+
+#adminPanel button {
+    margin-top: 15px;
+    width: 100%;
+    background: #ff1a1a;
+    border: none;
+    padding: 12px;
+    font-size: 18px;
+    color: white;
+    border-radius: 5px;
+    cursor: pointer;
+}
+</style>
+</head>
+<body>
+
+<header>Normativa Españoles RP / ER:LC</header>
+
+<div class="menu">
+    <button onclick="showSection('general')">Normas Generales</button>
+    <button onclick="showSection('criminal')">Normas Criminal</button>
+    <button onclick="showSection('policia')">Normas de Policía</button>
+    <button onclick="showAdmin()">Admin Panel</button>
+</div>
+
+<div id="general" class="section"></div>
+<div id="criminal" class="section"></div>
+<div id="policia" class="section"></div>
+
+<div id="adminPanel" class="section">
+    <h2>Panel de Administración</h2>
+
+    <label>Sección:</label>
+    <select id="sectionSelect">
+        <option value="general">Normas Generales</option>
+        <option value="criminal">Normas Criminal</option>
+        <option value="policia">Normas Policía</option>
+    </select>
+
+    <label>Nueva regla:</label>
+    <textarea id="newRule" rows="3" placeholder="Escribe la norma aquí..."></textarea>
+
+    <button onclick="addRule()">Agregar Regla</button>
+
+    <p style="margin-top:20px;color:#888;font-size:14px">Las normas se guardan automáticamente.</p>
+</div>
+
+<script>
+let rules = JSON.parse(localStorage.getItem("rules_ERLC")) || {
+    general: [
+        "Inmersión de rol – Mantén la personalidad de tu personaje coherente.",
+        "Valoración de vida – Prioriza la seguridad de tu personaje.",
+        "Uso de armas – Solo con licencia o contexto IC.",
+        "Francotirador – Solo a larga distancia (mín. 7–10 coches).",
+        "Conducción realista – No manejes por banquetas o velocidad absurda.",
+        "Consumo de ítems IC – Sin curaciones mágicas.",
+        "Comunicación IC – No usar info OOC como ventaja.",
+        "Coherencia temporal – Justificación siempre.",
+        "Glitches y bugs – No aprovechar.",
+        "Fair Play – No abusar de nada."
+    ],
+    criminal: [
+        "Roles de crimen requieren preparación IC.",
+        "Secuestros: Mafias 7/24h, Civiles 2/día.",
+        "Golpes solo con contexto IC.",
+        "No DM.",
+        "No RK.",
+        "Roles delicados requieren consentimiento.",
+        "Acciones deben ser lógicas.",
+        "No abusar vehículos para escapar.",
+        "Zonas de peligro: riesgo IC.",
+        "Estafas requieren preparación."
+    ],
+    policia: [
+        "Arrestos solo IC.",
+        "Zonas seguras: comisaría, hospital, prisión.",
+        "Uso de armas solo cuando sea necesario.",
+        "Respetar memoria IC tras PK.",
+        "Investigaciones requieren pruebas.",
+        "No MG.",
+        "No PG.",
+        "Coordinación entre oficiales.",
+        "Conducir realista.",
+        "Intervenir solo con justificación."
+    ]
+};
+
+function saveRules() {
+    localStorage.setItem("rules_ERLC", JSON.stringify(rules));
+}
+
+function showSection(id) {
+    document.querySelectorAll(".section").forEach(s => s.style.display = "none");
+    document.getElementById(id).style.display = "block";
+    loadRules(id);
+}
+
+function showAdmin() {
+    document.querySelectorAll(".section").forEach(s => s.style.display = "none");
+    document.getElementById("adminPanel").style.display = "block";
+}
+
+function loadRules(section) {
+    const container = document.getElementById(section);
+    container.innerHTML = `<h2>${section.replace(section[0], section[0].toUpperCase())}</h2>`;
+
+    rules[section].forEach((r, i) => {
+        container.innerHTML += `
+            <div class="rule">
+                ${r}
+                <br><button onclick="deleteRule('${section}', ${i})" style="margin-top:10px;background:#aa0000;padding:5px 12px;border:none;color:white;border-radius:5px;cursor:pointer;">Eliminar</button>
+            </div>
+        `;
+    });
+}
+
+function addRule() {
+    const section = document.getElementById("sectionSelect").value;
+    const text = document.getElementById("newRule").value;
+
+    if (text.trim() === "") return;
+
+    rules[section].push(text);
+    saveRules();
+    document.getElementById("newRule").value = "";
+    alert("Regla añadida.");
+}
+
+function deleteRule(section, index) {
+    rules[section].splice(index, 1);
+    saveRules();
+    showSection(section);
+}
+</script>
+
+</body>
+</html>
